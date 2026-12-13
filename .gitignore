@@ -1,0 +1,13 @@
+# Private data and secrets
+data/
+.cdsapirc
+*.nc
+*.grib2
+
+# Generated website files (published on gh-pages only)
+site/maps/
+
+# Python and editor clutter
+.venv/
+__pycache__/
+.ipynb_checkpoints/

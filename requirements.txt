@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+requests
+matplotlib
+xarray
+netCDF4
+dask
+cdsapi
+rioxarray
+pyproj
+pillow
+ipykernel
