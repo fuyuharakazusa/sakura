@@ -1,4 +1,4 @@
-## Licence
+## Readme
 - **Author** Fuyuhara Kazusa 
 - **Code** (`forecast/`, `site/`): [MIT](LICENSE)
 - **Maps** produced by this project (published on the `gh-pages` branch):
