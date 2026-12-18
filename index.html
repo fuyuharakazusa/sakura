@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sakura Front Europe 🌸</title>
+  <meta name="description" content="Experimental forecast map of sweet cherry flowering across Europe, with hindcasts of past springs. English 🇬🇧 · 中文 🇨🇳 · 日本語 🇯🇵 ">
+  <meta property="og:title" content="Sakura Front Europe 🌸">
+  <meta property="og:description" content="When will the cherries bloom? An experimental flowering forecast for Europe.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
+  <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%;
+                 font-family: system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI",
+                              "PingFang SC", "Microsoft YaHei", sans-serif; }
+    #map { position: absolute; inset: 0; }
+    .panel { position: absolute; top: 12px; left: 12px; z-index: 1; max-width: 300px;
+             background: rgba(255, 255, 255, 0.93); border-radius: 12px; padding: 12px 14px;
+             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .panel h1 { font-size: 17px; margin: 0 0 4px; }
+    .sub { font-size: 12px; color: #666; margin-bottom: 8px; }
+    .bar { height: 12px; border-radius: 6px; margin: 10px 0 2px; }
+    .ticks { position: relative; height: 14px; margin: 0 8px; font-size: 10px; color: #555; }
+    .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .key { display: block; font-size: 11px; color: #555; margin-top: 8px; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+              border: 1px solid #ccc; vertical-align: middle; margin-right: 4px; }
+    label, select { font-size: 13px; }
+    .credits { position: absolute; bottom: 4px; left: 8px; z-index: 1; font-size: 10px;
+               color: #555; background: rgba(255, 255, 255, 0.85); padding: 2px 6px;
+               border-radius: 6px; max-width: 60%; }
+    .credits a { color: #8e2a6b; }
+    @media (max-width: 600px) {          /* phones: leave room for the zoom buttons */
+      .panel { max-width: calc(100% - 76px); padding: 10px 12px; }
+      .panel h1 { font-size: 15px; }
+      .credits { max-width: calc(100% - 64px); }
+    }
+  </style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div class="head">
+    <h1 id="title"></h1>
+    <select id="lang" aria-label="Language / 语言 / 言語">
+      <option value="en">EN</option>
+      <option value="zh">中文</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+  <div class="sub" id="sub"></div>
+  <label><span id="seasonLabel"></span> <select id="season"></select></label>
+  <div class="bar" id="bar"></div>
+  <div class="ticks" id="ticks"></div>
+  <span class="key"><span class="swatch" id="nobloom"></span><span id="noBloomText"></span></span>
+  <label class="key"><input type="checkbox" id="veil" checked> <span id="veilText"></span></label>
+</div>
+
+
+<!-- Credits stay in English: the data licences ask for this wording -->
+<div class="credits">
+  Author: Fuyuhara Kazusa 冬原かずさ · 
+  Data: Deutscher Wetterdienst (DWD) · Wenden et al. 2016 ·
+  Contains modified Copernicus Climate Change Service information <span id="c3sYear"></span> (ERA5-Land) ·
+  <a href="about.html">About &amp; licences</a>
+</div>
+
+
+<script>
+document.getElementById("c3sYear").textContent = new Date().getFullYear();
+
+// ---------- Translations: English / 简体中文 / 日本語 ----------
+const I18N = {
+  en: {
+    locale: "en-GB",
+    title: "🌸 Sakura Front Europe",
+    loading: "loading…",
+    season: "Season",
+    forecastOption: s => `${s} forecast ✿`,
+    sub: (s, m) => `Sweet cherry, first flowers · ${s} hindcast · model: ${m} (rehearsal)`,
+    subForecast: (s, d) => `Sweet cherry, first flowers · forecast for ${s} · weather observed until ${d}`,
+    noObs: "no observations yet",
+    noBloom: "no flowering before July",
+    veil: "Fade areas outside the model's experience",
+    bloom: d => `🌸 First cherry flowers around <b>${d}</b>`,
+    range: (a, b) => `likely between ${a} and ${b}`,
+    later: "July or later",
+    done: d => `🌸 First flowers have probably opened already (around <b>${d}</b>)`,
+    none: "No flowering expected before July",
+    outside: "⚠ Outside the climate the model has learned from - treat with care",
+    kind: "Hindcast with the observed weather",
+    fcKind: (n, w) => `Forecast: weather observed so far + ${n} past springs as possible futures` +
+      (w ? `, each warmed to today's climate (+${w} °C per decade)` : "") +
+      ". The range includes the model's own error.",
+  },
+  zh: {
+    locale: "zh-CN",
+    title: "🌸 欧洲樱花前线",
+    loading: "加载中…",
+    season: "年份",
+    forecastOption: s => `${s}年 预报 ✿`,
+    sub: (s, m) => `欧洲甜樱桃始花期 · ${s}年（按实测气温模拟）· 模型：${m}（试行版）`,
+    subForecast: (s, d) => `欧洲甜樱桃始花期 · ${s}年预报 · 实测气温截至${d}`,
+    noObs: "暂无实测数据",
+    noBloom: "7月前不开花",
+    veil: "淡化模型经验范围以外的地区",
+    bloom: d => `🌸 始花日约为 <b>${d}</b>`,
+    range: (a, b) => `可能在${a}至${b}之间`,
+    later: "7月或更晚",
+    done: d => `🌸 很可能已经开花（约${d}）`,
+    none: "预计7月前不会开花",
+    outside: "⚠ 超出模型学习过的气候范围，仅供参考",
+    kind: "按实测气温模拟",
+    fcKind: (n, w) => `预报：迄今的实测气温 + 过去${n}年的春季天气作为可能情景` +
+      (w ? `（已按每十年${w}°C的升温调整到当前气候）` : "") + "；范围已包含模型误差",
+  },
+  ja: {
+    locale: "ja-JP",
+    title: "🌸 ヨーロッパ桜前線",
+    loading: "読み込み中…",
+    season: "シーズン",
+    forecastOption: s => `${s}年 開花予想 ✿`,
+    sub: (s, m) => `セイヨウミザクラの開花 · ${s}年（実測気温による再現）· モデル：${m}（試行版）`,
+    subForecast: (s, d) => `セイヨウミザクラの開花 · ${s}年の開花予想 · 気温は${d}まで観測済み`,
+    noObs: "観測データなし",
+    noBloom: "7月までに開花しない",
+    veil: "モデルの学習範囲外の地域を薄く表示",
+    bloom: d => `🌸 開花日：<b>${d}</b>頃`,
+    range: (a, b) => `${a}〜${b}の可能性が高い`,
+    later: "7月以降",
+    done: d => `🌸 すでに開花している可能性が高い（${d}頃）`,
+    none: "7月までに開花しない見込み",
+    outside: "⚠ モデルが学習した気候の範囲外です。参考程度にご覧ください",
+    kind: "実測気温による再現計算",
+    fcKind: (n, w) => `予想：これまでの実測気温＋過去${n}年分の春の天気をシナリオとして使用` +
+      (w ? `（10年あたり${w}℃の温暖化分を補正）` : "") + "。幅にはモデル自体の誤差も含みます",
+  },
+};
+
+const TICK_DOYS = [60, 74, 91, 105, 121, 135, 152];      // 1 Mar ... 1 Jun
+const COPY_ON_TOP = ["water", "waterway", "boundary"];   // base-map layers drawn over the colours
+const veilBox = document.getElementById("veil");
+const langBox = document.getElementById("lang");
+const seasonBox = document.getElementById("season");
+let index = null, fc = null, grid = null, current = null;
+let waterIds = [], popup = null, styleReady = false;
+const originalText = {};                                 // base-map label settings, for English
+
+function pickLanguage() {
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (_) {}
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+  return [fromUrl, saved, browser].find(l => l && l in I18N) || "en";
+}
+let lang = pickLanguage();
+const tr = () => I18N[lang];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/positron",   // free, no API key
+  center: [10, 51], zoom: 4
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+const dateOf = (year, doy) => new Date(Date.UTC(Number(year), 0, doy));
+const fmtDate = (year, doy) => dateOf(year, doy).toLocaleDateString(tr().locale,
+  { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const fmtDay = (year, doy) => dateOf(year, doy).toLocaleDateString(tr().locale,
+  { month: "long", day: "numeric", timeZone: "UTC" });
+const fmtIso = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString(tr().locale,
+  { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const fmtTick = doy => dateOf(2001, doy).toLocaleDateString(tr().locale,
+  { month: "short", day: "numeric", timeZone: "UTC" });
+
+function drawLegend() {
+  document.getElementById("bar").style.background = "linear-gradient(to right, " +
+    index.legend.map(([p, c]) => `${c} ${p}%`).join(", ") + ")";
+  const span = index.doy_max - index.doy_min;
+  document.getElementById("ticks").innerHTML = TICK_DOYS
+    .filter(d => d >= index.doy_min && d <= index.doy_max)
+    .map(d => `<span style="left:${100 * (d - index.doy_min) / span}%">${fmtTick(d)}</span>`)
+    .join("");
+  document.getElementById("nobloom").style.background = index.no_bloom_color;
+}
+
+function setMapLanguage() {
+  // Show Japanese/Chinese place names where OpenStreetMap has them, else the local name
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== "symbol") continue;
+    if (!(layer.id in originalText))
+      originalText[layer.id] = map.getLayoutProperty(layer.id, "text-field");
+    const orig = originalText[layer.id];
+    if (!orig || !JSON.stringify(orig).includes("name")) continue;
+    map.setLayoutProperty(layer.id, "text-field", lang === "en" ? orig
+      : ["coalesce", ["get", `name:${lang}`], ["get", "name"]]);
+  }
+}
+
+function buildSeasonList() {
+  const opts = [];
+  if (fc) opts.push(`<option value="fc">${tr().forecastOption(fc.season)}</option>`);
+  for (const s of index.seasons.slice().reverse()) opts.push(`<option value="${s}">${s}</option>`);
+  seasonBox.innerHTML = opts.join("");
+  if (current !== null) seasonBox.value = String(current);
+}
+
+function setSubtitle() {
+  const L = tr(), el = document.getElementById("sub");
+  if (!grid) { el.textContent = L.loading; return; }
+  el.textContent = grid.kind === "forecast"
+    ? L.subForecast(grid.season, grid.last_obs ? fmtIso(grid.last_obs) : L.noObs)
+    : L.sub(grid.season, grid.model);
+}
+
+function applyLanguage() {
+  const L = tr();
+  document.documentElement.lang = L.locale;
+  document.title = `${L.title.replace("🌸 ", "")} 🌸`;
+  document.getElementById("title").textContent = L.title;
+  document.getElementById("seasonLabel").textContent = L.season;
+  document.getElementById("noBloomText").textContent = L.noBloom;
+  document.getElementById("veilText").textContent = L.veil;
+  langBox.value = lang;
+  setSubtitle();
+  if (index) { drawLegend(); buildSeasonList(); }
+  if (styleReady) setMapLanguage();
+  if (popup) popup.remove();
+}
+
+function addLayers() {
+  const style = map.getStyle();
+  const firstLabel = style.layers.find(l => l.type === "symbol")?.id;
+  const paint = { "raster-resampling": index.smooth ? "linear" : "nearest",
+                  "raster-fade-duration": 0 };
+  map.addLayer({ id: "bloom", type: "raster", source: "bloom",
+                 paint: { ...paint, "raster-opacity": 0.92 } }, firstLabel);
+  map.addLayer({ id: "veil", type: "raster", source: "veil", paint: { ...paint } }, firstLabel);
+  map.setLayoutProperty("veil", "visibility", veilBox.checked ? "visible" : "none");
+
+  // Draw the base map's own water, rivers and borders ON TOP of the colours,
+  // so the real shoreline trims the ~9 km grid cells
+  for (const layer of style.layers) {
+    if (!COPY_ON_TOP.includes(layer["source-layer"]) || layer.type === "symbol") continue;
+    const id = `top-${layer.id}`;
+    map.addLayer({ ...layer, id }, firstLabel);
+    if (layer["source-layer"] === "water" && layer.type === "fill") waterIds.push(id);
+  }
+}
+
+async function showSeason(value) {
+  current = value;
+  const isFc = value === "fc";
+  const season = isFc ? fc.season : value;
+  const v = encodeURIComponent(isFc ? fc.updated : index.updated);   // always the newest files
+  const jsonUrl = isFc ? `maps/${fc.file}` : `maps/bloom_${season}.json`;
+  grid = await (await fetch(`${jsonUrl}?v=${v}`)).json();
+  const images = isFc
+    ? { bloom: `maps/fc_bloom_${season}.png`, veil: `maps/fc_veil_${season}.png` }
+    : { bloom: `maps/bloom_${season}.png`, veil: `maps/veil_${season}.png` };
+  for (const id of ["bloom", "veil"]) {
+    const url = `${images[id]}?v=${v}`;
+    const src = map.getSource(id);
+    if (src) src.updateImage({ url, coordinates: grid.coordinates });
+    else map.addSource(id, { type: "image", url, coordinates: grid.coordinates });
+  }
+  if (!map.getLayer("bloom")) addLayers();
+  setSubtitle();
+  if (popup) popup.remove();
+}
+
+veilBox.addEventListener("change", () => {
+  if (map.getLayer("veil"))
+    map.setLayoutProperty("veil", "visibility", veilBox.checked ? "visible" : "none");
+});
+
+langBox.addEventListener("change", () => {
+  lang = langBox.value;
+  try { localStorage.setItem("lang", lang); } catch (_) {}
+  applyLanguage();
+});
+
+seasonBox.addEventListener("change", () => showSeason(seasonBox.value));
+
+map.on("click", (e) => {
+  if (!grid) return;
+  if (waterIds.length && map.queryRenderedFeatures(e.point, { layers: waterIds }).length) return;
+  const i = Math.round((e.lngLat.lat - grid.lat0) / grid.dlat);
+  const j = Math.round((e.lngLat.lng - grid.lon0) / grid.dlon);
+  if (i < 0 || j < 0 || i >= grid.nlat || j >= grid.nlon) return;
+  const k = i * grid.nlon + j, v = grid.doy[k];
+  if (v === 0) return;                                   // open sea
+  const L = tr();
+  const isFc = grid.kind === "forecast";
+  let html;
+  if (v === -1) {
+    html = L.none;
+  } else if (isFc && grid.done && grid.done[k] === "1") {
+    html = L.done(fmtDay(grid.season, v));
+  } else if (isFc) {
+    const lo = grid.lo[k], hi = grid.hi[k];
+    html = L.bloom(fmtDate(grid.season, v)) + "<br>" +
+      L.range(fmtDay(grid.season, lo), hi > 0 ? fmtDay(grid.season, hi) : L.later);
+  } else {
+    html = L.bloom(fmtDate(grid.season, v));
+  }
+  if (grid.out[k] === "1") html += `<br><small>${L.outside}</small>`;
+  html += `<br><small>${isFc ? L.fcKind(grid.n_members, grid.warming_per_decade) : L.kind}</small>`;
+  popup = new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html).addTo(map);
+});
+
+applyLanguage();   // panel text right away, before the map finishes loading
+
+map.on("load", async () => {
+  styleReady = true;
+  setMapLanguage();
+  index = await (await fetch("maps/index.json", { cache: "no-store" })).json();
+  try {
+  const r = await fetch("maps/index.json", { cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  index = await r.json();
+} catch (err) {
+  document.getElementById("sub").textContent = "⚠ Could not load maps/index.json";
+  console.error(err);
+  return;
+}
+  drawLegend();
+  buildSeasonList();
+  await showSeason(fc ? "fc" : String(index.latest));
+  seasonBox.value = String(current);
+});
+</script>
+</body>
+</html>

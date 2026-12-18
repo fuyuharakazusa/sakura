@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Sakura Front Europe 🌸</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <style>
+    body { max-width: 720px; margin: 0 auto; padding: 20px 18px 60px; line-height: 1.65; color: #333;
+           font-family: system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI",
+                        "PingFang SC", "Microsoft YaHei", sans-serif; }
+    h1 { font-size: 24px; margin: 18px 0 6px; }
+    h2 { font-size: 17px; margin: 28px 0 6px; color: #8e2a6b; }
+    a { color: #b03a7e; }
+    .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .top button { border: 1px solid #e3b7cf; background: #fff; border-radius: 8px;
+                  padding: 3px 9px; cursor: pointer; font: inherit; }
+    .top button.on { background: #f9d6e6; }
+    .note { background: #fff4ec; border-radius: 10px; padding: 10px 14px; }
+    .legal { font-size: 13px; background: #fbf3f8; border-radius: 10px; padding: 4px 16px; }
+    .legal li { margin: 8px 0; }
+    [data-lang] { display: none; }
+    html[data-ui="en"] [data-lang="en"], html[data-ui="zh"] [data-lang="zh"],
+    html[data-ui="ja"] [data-lang="ja"] { display: block; }
+  </style>
+</head>
+<body>
+<div class="top">
+  <a href="./">← 🌸 Map / 地图 / 地図</a>
+  <span><button data-set="en">EN</button> <button data-set="zh">中文</button>
+        <button data-set="ja">日本語</button></span>
+</div>
+
+<div data-lang="en">
+  <h1>About Sakura Front Europe</h1>
+  <p class="note">An experimental, non-commercial hobby project that estimates when sweet cherry trees
+    (<i>Prunus avium</i>) start flowering across Europe. It is not an official forecast.</p>
+  <h2>How it works</h2>
+  <p>A temperature-driven model learned from thousands of flowering observations, mostly from
+    Germany's national phenology network. It adds up the warmth of each day; once enough warmth has
+    accumulated, the first flowers open. Temperatures come from ERA5-Land, on a grid of about 9 km.</p>
+  <p>The forecast combines this season's observed temperatures with the weather of past springs, each
+    adjusted to today's warmer climate, as possible futures. The date shown is the middle of those
+    possibilities; the range covers most of them and includes the model's own typical error. Early in
+    the season, most of the warmth that matters hasn't happened yet, so early forecasts mostly show what
+    a typical recent spring would bring. The range narrows as spring arrives.</p>
+  <h2>Reading the map</h2>
+  <p>Colours show the expected date of the first flowers, from soft peach (early) to purple (late).
+    Faded areas have a climate unlike anything the model has learned from, so treat them with extra
+    care. Past seasons in the menu are hindcasts: the model run with the weather that actually happened.</p>
+  <p>Individual trees can differ by a week or more: the variety, a sunny wall or a warm city centre all matter.</p>
+  <h2>Status</h2>
+  <p>The model is still being trained and tested. During spring, the forecast is updated about once a week.</p>
+</div>
+
+<div data-lang="zh">
+  <h1>关于“欧洲樱花前线”</h1>
+  <p class="note">这是一个实验性的非商业个人项目，用于估算欧洲各地甜樱桃（<i>Prunus avium</i>）的始花日期。这不是官方预报。</p>
+  <h2>原理</h2>
+  <p>模型从数千条开花观测记录中学习，这些记录主要来自德国国家物候观测网。它把每天的“热量”累加起来，累积到足够多时，第一批花就会开放。气温数据来自 ERA5-Land，网格约为9公里。</p>
+  <p>预报把本季已观测到的气温，与过去各年春季的天气（均已调整到当前更暖的气候）结合，作为多种可能的情景。地图上的日期是这些情景的中间值；范围涵盖其中大多数情景，并计入模型本身的典型误差。季节早期，关键的升温大多尚未发生，因此早期预报主要反映近年典型春季的情况；随着春天临近，范围会逐渐缩小。</p>
+  <h2>如何看地图</h2>
+  <p>颜色表示预计的始花日期，从浅桃色（早）到紫色（晚）。被淡化的地区气候与模型学习过的范围差别较大，请谨慎参考。菜单中的往年为回算结果：用当年实际天气运行模型得到的日期。</p>
+  <p>单棵树之间可能相差一周以上：品种、向阳的墙边或较暖的市中心都会产生影响。</p>
+  <h2>现状</h2>
+  <p>模型仍在训练和检验中。春季期间大约每周更新一次预报。</p>
+</div>
+
+<div data-lang="ja">
+  <h1>「ヨーロッパ桜前線」について</h1>
+  <p class="note">ヨーロッパ各地のセイヨウミザクラ（<i>Prunus avium</i>）の開花日を推定する、実験的な非営利の個人プロジェクトです。公式の予報ではありません。</p>
+  <h2>しくみ</h2>
+  <p>主にドイツの国立生物季節観測網による数千件の開花記録から学習した、気温にもとづくモデルです。毎日の「暖かさ」を積算し、十分にたまると最初の花が咲きます。気温データには約9 kmメッシュのERA5-Landを使用しています。</p>
+  <p>開花予想では、今シーズンの実測気温に、過去の春の天気（それぞれ現在の温暖な気候に合わせて補正）を将来のシナリオとして組み合わせます。表示される日付はそれらのシナリオの真ん中の値で、幅はシナリオの大部分とモデル自体の誤差を含みます。シーズン序盤は開花に効く暖かさがまだほとんど積み上がっていないため、予想は近年の平均的な春に近いものになり、春が近づくにつれて幅が狭まります。</p>
+  <h2>地図の見方</h2>
+  <p>色は開花予想日を表し、淡いピーチ色（早い）から紫（遅い）まで変化します。薄く表示されている地域は、モデルが学習した気候と大きく異なるため、参考程度にご覧ください。メニューの過去のシーズンは、実際の天気でモデルを動かした再現計算です。</p>
+  <p>木によっては、品種や日当たりのよい壁際、暖かい市街地などの影響で1週間以上ずれることがあります。</p>
+  <h2>現状</h2>
+  <p>モデルはまだ学習・検証中です。春の間はおおむね週1回、予想を更新します。</p>
+</div>
+
+<h2 data-lang="en">Data and licences</h2>
+<h2 data-lang="zh">数据与许可（英文）</h2>
+<h2 data-lang="ja">データとライセンス（英語）</h2>
+<div class="legal"><ul>
+  <li><b>Flowering observations:</b> Deutscher Wetterdienst (DWD), Climate Data Center.
+    Source: Deutscher Wetterdienst, licence CC BY 4.0.</li>
+  <li><b>Orchard phenology across Europe:</b> Wenden, B. et al. (2016). A collection of European sweet
+    cherry phenology data for assessing climate change. <i>Scientific Data</i> 3, 160108.
+    <a href="https://doi.org/10.1038/sdata.2016.108">doi:10.1038/sdata.2016.108</a>. Data via Dryad.
+    <!-- add the Dryad dataset DOI here -->
+  </li>
+  <li><b>Swiss observations (used for testing):</b> MeteoSwiss, via the GMU Cherry Blossom Prediction Competition.</li>
+  <li><b>Temperatures:</b> ERA5-Land post-processed daily statistics, Copernicus Climate Change Service
+    (C3S) Climate Data Store. Contains modified Copernicus Climate Change Service information
+    <span class="year"></span>. Neither the European Commission nor ECMWF is responsible for any use
+    that may be made of the Copernicus information or data it contains.</li>
+  <li><b>Base map:</b> © OpenStreetMap contributors · © OpenMapTiles · tiles by OpenFreeMap ·
+    map library MapLibre GL JS.</li>
+  <li>The maps on this site are derived products; no raw observation data is redistributed.</li>
+  <li id="code" hidden>Source code: <a></a></li>
+</ul></div>
+
+<script>
+  const LANGS = { en: "en", zh: "zh-CN", ja: "ja" };
+  function pick() {
+    let saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (_) {}
+    const fromUrl = new URLSearchParams(location.search).get("lang");
+    const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+    return [fromUrl, saved, browser].find(l => l in LANGS) || "en";
+  }
+  function setLang(l) {
+    document.documentElement.dataset.ui = l;
+    document.documentElement.lang = LANGS[l];
+    document.querySelectorAll("[data-set]").forEach(b => b.classList.toggle("on", b.dataset.set === l));
+  }
+  document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
+    try { localStorage.setItem("lang", b.dataset.set); } catch (_) {}   // the map follows too
+    setLang(b.dataset.set);
+  }));
+  setLang(pick());
+  document.querySelectorAll(".year").forEach(e => { e.textContent = new Date().getFullYear(); });
+
+  // On GitHub Pages, link to the repository automatically
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (m) {
+    const seg = location.pathname.split("/").filter(Boolean);
+    const repo = seg.length > 1 || (seg[0] && !seg[0].includes(".")) ? seg[0] : location.hostname;
+    const a = document.querySelector("#code a");
+    a.href = a.textContent = `https://github.com/${m[1]}/${repo}`;
+    document.getElementById("code").hidden = false;
+  }
+</script>
+</body>
+</html>
