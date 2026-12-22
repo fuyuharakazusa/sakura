@@ -313,7 +313,12 @@ def colorize_native(doy):
 
 
 # %% ---------- 1. The model ----------
-P = json.loads((DATA / "params_rehearsal.json").read_text(encoding="utf-8"))
+P_FILE = DATA / "params_final.json"
+if not P_FILE.exists():
+    P_FILE = DATA / "params_rehearsal.json"
+print(f"Parameters: {P_FILE.name}")
+P = json.loads(P_FILE.read_text(encoding="utf-8"))
+
 MODEL, JAN1 = P["model"], int(P["jan1"])
 NS = n_shared(MODEL)
 params = np.asarray(P["params"], dtype=float)
