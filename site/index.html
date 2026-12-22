@@ -4,12 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sakura Front Europe 🌸</title>
-  <meta name="description" content="Experimental forecast map of sweet cherry flowering across Europe, with hindcasts of past springs. English · 中文 · 日本語">
+  <meta name="description" content="Experimental forecast map of sweet cherry flowering across Europe, with hindcasts of past springs. English 🇬🇧 · 中文 🇨🇳 · 日本語 🇯🇵 ">
   <meta property="og:title" content="Sakura Front Europe 🌸">
   <meta property="og:description" content="When will the cherries bloom? An experimental flowering forecast for Europe.">
   <meta property="og:type" content="website">
-  <!-- While testing, uncomment the next line to ask search engines not to list the site yet -->
-  <!-- <meta name="robots" content="noindex"> -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
   <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
   <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
@@ -320,16 +318,27 @@ applyLanguage();   // panel text right away, before the map finishes loading
 map.on("load", async () => {
   styleReady = true;
   setMapLanguage();
-  index = await (await fetch("maps/index.json", { cache: "no-store" })).json();
+
+  // 1. Season list and legend (required)
   try {
-  const r = await fetch("maps/index.json", { cache: "no-store" });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  index = await r.json();
-} catch (err) {
-  document.getElementById("sub").textContent = "⚠ Could not load maps/index.json";
-  console.error(err);
-  return;
-}
+    const r = await fetch("maps/index.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    index = await r.json();
+  } catch (err) {
+    document.getElementById("sub").textContent = "⚠ Could not load maps/index.json";
+    console.error(err);
+    return;
+  }
+
+  // 2. The forecast (optional: without it, the page shows hindcasts only)
+  try {
+    const r = await fetch("maps/forecast.json", { cache: "no-store" });
+    if (r.ok) fc = await r.json();      // no "const" or "let": this fills the page's own fc
+    else console.warn(`No forecast (maps/forecast.json: HTTP ${r.status}), showing hindcasts only`);
+  } catch (err) {
+    console.warn("Forecast could not be loaded:", err);
+  }
+
   drawLegend();
   buildSeasonList();
   await showSeason(fc ? "fc" : String(index.latest));
