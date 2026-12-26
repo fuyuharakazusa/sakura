@@ -14,6 +14,16 @@ import numpy as np
 
 R = 8.314      # gas constant, J/(mol·K)
 TS = 288.15    # DTS standard temperature: 15 °C in Kelvin
+KELVIN = 273.15
+R_GAS = 8.314        # J/(mol·K), so Ea must be in J/mol
+DTS_TS_C = 15.0      # the DTS standard temperature, °C
+
+def dts_rate(temp_c, ea_j):
+    """Standard days per day for daily mean temperatures in °C (exactly 1.0 at 15 °C)."""
+    t = np.asarray(temp_c, dtype=float) + KELVIN
+    ts = DTS_TS_C + KELVIN
+    return np.exp(ea_j * (t - ts) / (R_GAS * t * ts))
+
 
 MODELS = {
     "fsd": {
