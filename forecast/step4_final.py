@@ -312,18 +312,19 @@ def nearest_mean(lat, lon, pool):
     _, idx = cKDTree(xyz(pool["lat"], pool["lon"])).query(xyz(lat, lon), k=list(range(1, k + 1)))
     return pool["y"].to_numpy()[idx].mean(axis=1)
 
-
-def baseline_for(rows):
-    """Own site-and-source history in the training springs, else the 5 nearest stations."""
+def baseline_for(rows, force_nearest=False):
+    """Own site-and-source history in the training springs, else the 5 nearest stations.
+    force_nearest=True is only for --check: it runs the nearest-station branch on training rows."""
     rows = np.asarray(rows, bool)
-    base = KEY[rows].map(KEY_TAB["y"]).to_numpy(float)
-    need = np.isnan(base)
+    base = KEY[rows].map(KEY_TAB["y"]).to_numpy(dtype=float, copy=True)   # copy: newer pandas hands out read-only arrays
+    need = np.isnan(base) | force_nearest
     src, lat, lon = SRC[rows], obs["lat"].to_numpy()[rows], obs["lon"].to_numpy()[rows]
     for s in np.unique(src[need]):
         m = need & (src == s)
         pool = KEY_TAB[KEY_TAB["source"] == s] if s in SOURCES else SITE_TAB
         base[m] = nearest_mean(lat[m], lon[m], pool)
     return base, need
+
 
 
 def km_to_training(rows):
