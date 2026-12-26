@@ -44,7 +44,7 @@ RAW.mkdir(parents=True, exist_ok=True)
 
 FIRST_YEAR = 1991      # temperatures start Oct 1990, so 1991 is the first full season
 PHASE_ID = None        # DWD code for "beginning of flowering" - detected automatically below
-REFRESH_RECENT = True  # re-download the small "akt" files every run (catches late reports);
+REFRESH_RECENT = FALSE  # re-download the small "akt" files every run (catches late reports);
                        # set to False to freeze the data while comparing model versions
 
 

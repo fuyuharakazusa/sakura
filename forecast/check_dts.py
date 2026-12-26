@@ -17,7 +17,7 @@ TEMPS = np.array([-5.0, 0.0, 5.0, 15.0, 25.0])  # daily means in °C, like the d
 EA = 80_000   # J/mol. Use 80 if your function expects kJ/mol, or 19.1 for kcal/mol.
 
 with np.errstate(all="ignore"):              # let the checks below explain problems
-        rates = np.asarray(model.forcing_rate(TEMPS, "dts", EA), dtype=float)   # the model's real formula
+            rates = np.asarray(model.forcing_rate(TEMPS, "dts", EA), dtype=float)   # the model's real formula
 
 print()
 for t, r in zip(TEMPS, rates):
