@@ -1,6 +1,10 @@
 # Part B pre-registration 🌸
 
 Written on 2026-12-22, before the sealed reserve was opened.
+Updated on 2026-12-22 with the outcome of the 1991 check, still before the opening.
+The commit history of this file on GitHub is the authoritative record of what was
+written when.
+
 The reserve (seasons 1993, 1998, 2003, 2008, 2013, 2018 and 2023; about 20% of
 1° × 1° blocks chosen with SALT = "sakura-v1"; all of Switzerland) has not been
 scored by any model.
@@ -27,6 +31,11 @@ Data frozen with REFRESH_RECENT = False. Swiss data runs through 2023.
   a private forecast scored next to fsd in spring 2027. Neither changes the model used
   for 2027.
 
+## The opening
+- The reserve is opened once, by forecast/step4_final.py.
+- Before scoring anything, the script checks the three files above against these hashes
+  and stops if any of them differs.
+
 ## Scores reported at the opening (once)
 - RMSE, MAE, bias and spring_RMSE for new_season, new_place, new_both and new_country
 - Switzerland also by station altitude (below 600 m, 600–1000 m, above 1000 m),
@@ -34,12 +43,16 @@ Data frozen with REFRESH_RECENT = False. Swiss data runs through 2023.
 - Baselines use training springs only: each site's average date, or, for sites without
   history (new places, Switzerland), the mean of the 5 nearest training stations
 - Cell-level error on new_season (cells with 3+ trees), used for the forecast ranges
+- Also the error SD (RMSE with the mean bias removed) for every split, since MeteoSwiss's
+  flowering stage may differ from DWD's first flowers
 
-## Expectations (written before seeing anything)
+## Expectations (written before seeing any reserve result)
 - new_season: RMSE about 6.8 d and spring_RMSE about 3.1 d, as in cross-validation
 - new_place: fsd uses no site history, so its error should stay similar,
   while the baseline gets worse
 - Switzerland: worse than Germany, most of all above 1000 m
+- The 2027 forecast may lean late by about 2–4 days: fsd's in-sample bias for 2020–2026
+  averages +3.6 d. It is not corrected.
 - Whatever the numbers are, they are reported as they come out.
 
 ## Decisions fixed before opening
@@ -59,9 +72,19 @@ Data frozen with REFRESH_RECENT = False. Swiss data runs through 2023.
   MOVING_STATIONS) that points to a real error. Bias patterns alone (by region, altitude
   or source) are not data errors. If an error is found, it is fixed before the opening:
   Steps 1, 3 and 4 are rerun and the fingerprints renewed.
-  Outcome of the check: **pending**. forecast/diag_1991.py is committed together with this
-  rule and is run only after this commit. The outcome is added in a separate commit
-  before the opening.
+  Outcome of the check (diag_1991.py run on 2026-12-22, after the rule was committed): **kept**.
+  One flag fired: WEATHER_SHIFT (best calendar match at −11 days). It does not point to
+  a real error: its 10-day threshold was set without calibration, and the same test puts
+  other, ordinary seasons at up to ±20 days. No other flag fired (no flat, duplicated or
+  implausible weather; no duplicated bloom rows). Independent check against DWD's monthly
+  Germany means (forecast/diag_1991_dwd.py, run on 2026-12-22, rule committed before
+  running): largest |z| = 2.8 (in APRIL), limit 3, so no calendar shift. The value is
+  close to the limit and is reported as it came out. A lagging calendar would also have
+  made fsd predict late, while it predicted early.
+  The fsd miss (in-sample bias −6.4 d) matches a warm March and early April followed by a
+  cold second half of April (27% of April days below 5 °C, median 13%), and it grows inland
+  and with altitude. Under the rule, such bias patterns are not data errors.
+  No further checks of 1991 are made.
 - After the opening, fsd is refitted (the model type is not re-chosen) on all DWD and
   Wenden data, all 36 springs and all places, giving params_final.json.
   Switzerland stays out of the fit.
@@ -74,5 +97,26 @@ Data frozen with REFRESH_RECENT = False. Swiss data runs through 2023.
 - After the opening, only the Results section below changes.
 
 ## Results (filled in once, at the opening)
-- Opened on: ______
+- Opened on: 26 DEC 2026
+- Pre-registration commit: ______
 - Scores: ______
+
+## The opening
+- The reserve is opened once, by forecast/step4_final.py, committed and pushed before it runs.
+- Before scoring anything, the script stops unless: the three files above match these
+  hashes; the training data reproduce rehearsal v3 exactly (25,417 observations, the same
+  source weights, and fsd's fitted weighted RMSE from params_rehearsal.json); and the code
+  and this file are committed and pushed.
+- The dts shadow's training-springs fit is done before the opening, with the rehearsal's
+  settings.
+- Reserved DWD and Wenden observations are predicted with their own source's F*.
+  Swiss observations use the map's threshold (the unweighted mean F* of the first-flower
+  sources), for fsd and dts alike.
+- Baselines without site history: the mean of the 5 nearest training stations' average
+  dates, using stations of the same source for DWD and Wenden, and DWD first-flower
+  stations (all their sources pooled) for Switzerland.
+- Cell-level error: residuals on new_season, first-flower sources only, averaged per grid
+  cell and season for cells with 3+ trees, then the root mean square. The fsd value is
+  stored in params_final.json as forecast_error_days and replaces spring_RMSE in Step 6b.
+- All scores are computed before any is shown, then printed and saved together.
+

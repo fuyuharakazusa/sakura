@@ -300,7 +300,10 @@ if MAP_SOURCE == "mean":
     F_MAP = float(F_SRC[use].mean())
 else:
     F_MAP = float(F_SRC[P["sources"].index(MAP_SOURCE)])
-SIGMA = float(P.get("cv", {}).get(MODEL, {}).get("spring_RMSE", 3.0)) if ADD_MODEL_ERROR else 0.0
+MODEL_ERROR = P.get("forecast_error_days") or P.get("cv", {}).get(MODEL, {}).get("spring_RMSE", 3.0)
+SIGMA = float(MODEL_ERROR) if ADD_MODEL_ERROR else 0.0
+print(f"Model error for the ranges: {SIGMA:.2f} d (from {P_FILE.name})")
+
 
 today = date.fromisoformat(PRETEND_TODAY) if PRETEND_TODAY else date.today()
 if FORECAST_SEASON is None and 7 <= today.month <= 9:
